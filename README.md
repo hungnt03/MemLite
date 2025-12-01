@@ -1,0 +1,2 @@
+# MemLite
+Memrise lite version
