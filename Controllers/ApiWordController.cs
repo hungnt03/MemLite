@@ -10,11 +10,11 @@ namespace MemLite.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class WordController : ControllerBase
+    public class ApiWordController : ControllerBase
     {
         private readonly IWordService _wordService;
 
-        public WordController(IWordService wordService)
+        public ApiWordController(IWordService wordService)
         {
             _wordService = wordService;
         }

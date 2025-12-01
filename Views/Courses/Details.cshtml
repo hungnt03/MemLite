@@ -1,0 +1,38 @@
+﻿@model MemLite.ViewModels.CourseDto
+
+@{
+    ViewData["Title"] = "Course Details";
+}
+
+<div class="container mt-4">
+    <h2>@Model.Title</h2>
+    <p>@Model.Description</p>
+
+    <hr />
+
+    <h4>Các Level</h4>
+    <div id="levelsContainer" class="row">
+        <!-- Level sẽ load AJAX sau -->
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $.get("/api/level/bycourse/@Model.CourseId", function (levels) {
+                let html = '';
+                levels.forEach(level => {
+                    html += `<div class="col-md-4 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">${level.levelName}</h5>
+                                        <a href="/Study/Level/${level.levelId}" class="btn btn-success">Học</a>
+                                    </div>
+                                </div>
+                             </div>`;
+                });
+                $('#levelsContainer').html(html);
+            });
+        });
+    </script>
+}

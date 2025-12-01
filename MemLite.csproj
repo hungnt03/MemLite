@@ -22,7 +22,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Views\Courses\" />
     <Folder Include="Views\Levels\" />
     <Folder Include="Views\Learning\" />
     <Folder Include="Views\Words\" />

@@ -23,47 +23,30 @@ namespace MemLite.Data
                 .HasIndex(wp => new { wp.UserId, wp.WordId })
                 .IsUnique();
 
-            // ------------------------
-            // Course -> Levels
-            modelBuilder.Entity<Level>()
-                .HasOne(l => l.Course)
-                .WithMany(c => c.Levels)
-                .HasForeignKey(l => l.CourseId)
+            // WordProgress
+            modelBuilder.Entity<WordProgress>()
+                .HasOne(wp => wp.User)
+                .WithMany(u => u.WordProgresses)   // nếu User có navigation property
+                .HasForeignKey(wp => wp.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Level -> Words
-            modelBuilder.Entity<Word>()
-                .HasOne(w => w.Level)
-                .WithMany(l => l.Words)
-                .HasForeignKey(w => w.LevelId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            // WordProgress -> Word
             modelBuilder.Entity<WordProgress>()
                 .HasOne(wp => wp.Word)
                 .WithMany(w => w.WordProgresses)
                 .HasForeignKey(wp => wp.WordId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // WordProgress -> User
-            modelBuilder.Entity<WordProgress>()
-                .HasOne(wp => wp.User)
-                .WithMany()
-                .HasForeignKey(wp => wp.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            // ReviewLog -> Word
-            modelBuilder.Entity<ReviewLog>()
-                .HasOne(rl => rl.Word)
-                .WithMany()
-                .HasForeignKey(rl => rl.WordId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            // ReviewLog -> User
+            // ReviewLog
             modelBuilder.Entity<ReviewLog>()
                 .HasOne(rl => rl.User)
-                .WithMany()
+                .WithMany(u => u.ReviewLogs)   // nếu User có navigation property
                 .HasForeignKey(rl => rl.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ReviewLog>()
+                .HasOne(rl => rl.Word)
+                .WithMany(w => w.ReviewLogs)
+                .HasForeignKey(rl => rl.WordId)
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }

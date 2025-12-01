@@ -91,24 +91,14 @@ namespace MemLite.Migrations
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("UserId1")
-                        .HasColumnType("int");
-
                     b.Property<int>("WordId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("WordId1")
                         .HasColumnType("int");
 
                     b.HasKey("LogId");
 
                     b.HasIndex("UserId");
 
-                    b.HasIndex("UserId1");
-
                     b.HasIndex("WordId");
-
-                    b.HasIndex("WordId1");
 
                     b.ToTable("ReviewLogs");
                 });
@@ -210,15 +200,10 @@ namespace MemLite.Migrations
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("UserId1")
-                        .HasColumnType("int");
-
                     b.Property<int>("WordId")
                         .HasColumnType("int");
 
                     b.HasKey("ProgressId");
-
-                    b.HasIndex("UserId1");
 
                     b.HasIndex("WordId");
 
@@ -242,24 +227,16 @@ namespace MemLite.Migrations
             modelBuilder.Entity("MemLite.Models.ReviewLog", b =>
                 {
                     b.HasOne("MemLite.Models.User", "User")
-                        .WithMany()
+                        .WithMany("ReviewLogs")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("MemLite.Models.User", null)
-                        .WithMany("ReviewLogs")
-                        .HasForeignKey("UserId1");
-
                     b.HasOne("MemLite.Models.Word", "Word")
-                        .WithMany()
+                        .WithMany("ReviewLogs")
                         .HasForeignKey("WordId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("MemLite.Models.Word", null)
-                        .WithMany("ReviewLogs")
-                        .HasForeignKey("WordId1");
 
                     b.Navigation("User");
 
@@ -280,14 +257,10 @@ namespace MemLite.Migrations
             modelBuilder.Entity("MemLite.Models.WordProgress", b =>
                 {
                     b.HasOne("MemLite.Models.User", "User")
-                        .WithMany()
+                        .WithMany("WordProgresses")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("MemLite.Models.User", null)
-                        .WithMany("WordProgresses")
-                        .HasForeignKey("UserId1");
 
                     b.HasOne("MemLite.Models.Word", "Word")
                         .WithMany("WordProgresses")

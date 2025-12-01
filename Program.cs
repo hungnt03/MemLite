@@ -1,4 +1,5 @@
 using MemLite.Data;
+using MemLite.Repositories;
 using MemLite.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,12 +10,14 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// Generic repository
+builder.Services.AddScoped(typeof(IRepository<>), typeof(GenericRepository<>));
 // Add services / DI for SRS etc. (sau này thêm)
 builder.Services.AddScoped<SrsService>();
 builder.Services.AddScoped<LearningService>();
 builder.Services.AddScoped<ILevelService, LevelService>();
 builder.Services.AddScoped<IWordService, WordService>();
-//builder.Services.AddScoped<ICourseService, CourseService>();
+builder.Services.AddScoped<ICourseService, CourseService>();
 //builder.Services.AddScoped<IStudyService, StudyService>();
 
 var app = builder.Build();

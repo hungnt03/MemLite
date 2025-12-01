@@ -1,0 +1,49 @@
+﻿@model MemLite.ViewModels.WordDto
+
+@{
+    ViewData["Title"] = Model.WordId > 0 ? "Edit Word" : "Add Word";
+    var action = ViewData["Title"].ToString().Contains("Add") ? "Create" : "Edit";
+}
+
+<div class="container mt-4">
+    <h2>@ViewData["Title"]</h2>
+
+    <form asp-action="@action" method="post">
+        <input type="hidden" asp-for="WordId" />
+        <input type="hidden" asp-for="LevelId" />
+
+        <div class="mb-3">
+            <label asp-for="Text" class="form-label"></label>
+            <input asp-for="Text" class="form-control" />
+            <span asp-validation-for="Text" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Meaning" class="form-label"></label>
+            <textarea asp-for="Meaning" class="form-control"></textarea>
+            <span asp-validation-for="Meaning" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Example" class="form-label"></label>
+            <textarea asp-for="Example" class="form-control"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="AudioUrl" class="form-label"></label>
+            <input asp-for="AudioUrl" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ImageUrl" class="form-label"></label>
+            <input asp-for="ImageUrl" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">@(action == "Create" ? "Create" : "Save Changes")</button>
+        <a asp-action="Index" asp-route-levelId="@Model.LevelId" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

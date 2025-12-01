@@ -7,11 +7,11 @@ namespace MemLite.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class CourseController : ControllerBase
+    public class ApiCourseController : ControllerBase
     {
         private readonly ICourseService _courseService;
 
-        public CourseController(ICourseService courseService)
+        public ApiCourseController(ICourseService courseService)
         {
             _courseService = courseService;
         }
