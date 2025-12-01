@@ -3,6 +3,7 @@ using System.Globalization;
 using CsvHelper;
 using MemLite.Models;
 using MemLite.Services;
+using MemLite.ViewModels;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,7 +27,16 @@ namespace MemLite.Controllers
         public async Task<IActionResult> GetAll()
         {
             var levels = await _levelService.GetAllLevelsAsync();
-            return Ok(levels);
+
+            var dtoList = levels.Select(l => new LevelDto
+            {
+                LevelId = l.LevelId,
+                CourseId = l.CourseId,
+                LevelName = l.LevelName,
+                SortOrder = l.SortOrder
+            }).ToList();
+
+            return Ok(dtoList);
         }
 
         // GET: api/level/5
@@ -35,7 +45,16 @@ namespace MemLite.Controllers
         {
             var level = await _levelService.GetLevelByIdAsync(id);
             if (level == null) return NotFound();
-            return Ok(level);
+
+            var dto = new LevelDto
+            {
+                LevelId = level.LevelId,
+                CourseId = level.CourseId,
+                LevelName = level.LevelName,
+                SortOrder = level.SortOrder
+            };
+
+            return Ok(dto);
         }
 
         // GET: api/level/bycourse/1
@@ -43,39 +62,81 @@ namespace MemLite.Controllers
         public async Task<IActionResult> GetByCourse(int courseId)
         {
             var levels = await _levelService.GetLevelsByCourseAsync(courseId);
-            return Ok(levels);
+
+            var dtoList = levels.Select(l => new LevelDto
+            {
+                LevelId = l.LevelId,
+                CourseId = l.CourseId,
+                LevelName = l.LevelName,
+                SortOrder = l.SortOrder
+            }).ToList();
+
+            return Ok(dtoList);
         }
 
         // POST: api/level
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] Level level)
+        public async Task<IActionResult> Create([FromBody] LevelCreateDto input)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
 
+            var level = new Level
+            {
+                CourseId = input.CourseId,
+                LevelName = input.LevelName,
+                SortOrder = input.SortOrder
+            };
+
             await _levelService.AddLevelAsync(level);
-            return Ok(level);
+
+            var dto = new LevelDto
+            {
+                LevelId = level.LevelId,
+                CourseId = level.CourseId,
+                LevelName = level.LevelName,
+                SortOrder = level.SortOrder
+            };
+
+            return CreatedAtAction(nameof(Get), new { id = dto.LevelId }, dto);
         }
 
         // PUT: api/level/5
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] Level level)
+        public async Task<IActionResult> Update(int id, [FromBody] LevelUpdateDto input)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
-            if (id != level.LevelId) return BadRequest();
+
+            var level = await _levelService.GetLevelByIdAsync(id);
+            if (level == null) return NotFound();
+
+            level.LevelName = input.LevelName;
+            level.SortOrder = input.SortOrder;
 
             await _levelService.UpdateLevelAsync(level);
-            return Ok(level);
+
+            var dto = new LevelDto
+            {
+                LevelId = level.LevelId,
+                CourseId = level.CourseId,
+                LevelName = level.LevelName,
+                SortOrder = level.SortOrder
+            };
+
+            return Ok(dto);
         }
 
         // DELETE: api/level/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
+            var level = await _levelService.GetLevelByIdAsync(id);
+            if (level == null) return NotFound();
+
             await _levelService.DeleteLevelAsync(id);
             return NoContent();
         }
 
-        // POST: api/level/importcsv?levelId=5
+        // POST: api/level/importcsv/5
         [HttpPost("importcsv/{levelId}")]
         public async Task<IActionResult> ImportCsv(int levelId)
         {

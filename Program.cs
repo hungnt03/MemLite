@@ -14,8 +14,8 @@ builder.Services.AddScoped<SrsService>();
 builder.Services.AddScoped<LearningService>();
 builder.Services.AddScoped<ILevelService, LevelService>();
 builder.Services.AddScoped<IWordService, WordService>();
-builder.Services.AddScoped<ICourseService, CourseService>();
-builder.Services.AddScoped<IStudyService, StudyService>();
+//builder.Services.AddScoped<ICourseService, CourseService>();
+//builder.Services.AddScoped<IStudyService, StudyService>();
 
 var app = builder.Build();
 
