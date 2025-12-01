@@ -1,5 +1,6 @@
 ﻿using MemLite.Data;
 using MemLite.Models;
+using MemLite.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace MemLite.Services
@@ -7,10 +8,16 @@ namespace MemLite.Services
     public class WordService : IWordService
     {
         private readonly ApplicationDbContext _context;
+        private readonly IRepository<Word> _wordRepository;
+        private readonly IRepository<ReviewLog> _reviewLogRepository;
 
-        public WordService(ApplicationDbContext context)
+
+        public WordService(IRepository<Word> wordRepository,
+            IRepository<ReviewLog> reviewLogRepository,ApplicationDbContext context)
         {
             _context = context;
+            _wordRepository = wordRepository;
+            _reviewLogRepository = reviewLogRepository;
         }
 
         public async Task<List<Word>> GetWordsByLevelAsync(int levelId)
@@ -46,6 +53,21 @@ namespace MemLite.Services
                 await _context.SaveChangesAsync();
             }
         }
+
+        public async Task<List<Word>> GetWordsToReviewTodayAsync()
+        {
+            var today = DateTime.Today;
+
+            // Lấy tất cả các từ có log hôm nay hoặc chưa được học (nếu bạn muốn bao gồm từ mới)
+            var wordsToReview = await _reviewLogRepository.Query()
+                .Where(rl => rl.NextReviewDate <= today)
+                .Include(rl => rl.Word)
+                .Select(rl => rl.Word)
+                .ToListAsync();
+
+            return wordsToReview;
+        }
+
     }
 
     public interface IWordService
@@ -55,5 +77,6 @@ namespace MemLite.Services
         Task AddWordAsync(Word word);
         Task UpdateWordAsync(Word word);
         Task DeleteWordAsync(int id);
+        Task<List<Word>> GetWordsToReviewTodayAsync();
     }
 }

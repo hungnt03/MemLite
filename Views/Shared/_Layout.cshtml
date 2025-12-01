@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/MemLite.styles.css" asp-append-version="true" />
+    @RenderSection("Styles", required: false)
 </head>
 <body>
     <header>
@@ -48,5 +49,22 @@
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+
+    @{
+        var controller = ViewContext.RouteData.Values["controller"].ToString();
+        var action = ViewContext.RouteData.Values["action"].ToString();
+
+        var jsFile = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "wwwroot", "js", controller, $"{action}.js");
+        if (System.IO.File.Exists(jsFile))
+        {
+            <script src="@($"/js/{controller}/{action}.js")"></script>
+        }
+
+        var cssFile = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "wwwroot", "css", controller, $"{action}.css");
+        if (System.IO.File.Exists(cssFile))
+        {
+            <link rel="stylesheet" href="@($"/css/{controller}/{action}.css")" />
+        }
+    }
 </body>
 </html>

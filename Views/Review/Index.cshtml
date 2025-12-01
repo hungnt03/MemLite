@@ -1,0 +1,31 @@
+﻿@model List<MemLite.ViewModels.WordDto>
+
+@{
+    ViewData["Title"] = "Review Today";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Các từ cần ôn hôm nay</h2>
+
+    <div class="row">
+        @foreach (var word in Model)
+        {
+            <div class="col-md-4 mb-3">
+                <div class="flashcard card h-100">
+                    <div class="card-body">
+                        <div class="word-text h4">@word.Text</div>
+                        <button class="reveal-meaning btn btn-sm btn-info">Reveal Meaning</button>
+                        <button class="play-audio btn btn-sm btn-primary">Play Audio</button>
+                        <div class="word-meaning d-none mt-2">
+                            <p>@word.Meaning</p>
+                            @if (!string.IsNullOrWhiteSpace(word.Example))
+                            {
+                                <p><em>Example: @word.Example</em></p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

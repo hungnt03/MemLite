@@ -1,0 +1,27 @@
+﻿@model IEnumerable<MemLite.Models.Word>
+
+@{
+    ViewData["Title"] = "Flashcards - " + ViewBag.LevelName;
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">@ViewData["Title"]</h2>
+
+    <div id="flashcard-container" class="d-flex flex-column align-items-center">
+        @foreach (var word in Model)
+        {
+            <div class="card mb-3 flashcard" style="width: 400px;">
+                <div class="card-body text-center">
+                    <h3 class="card-title word-text">@word.Text</h3>
+                    <p class="card-text word-meaning d-none">@word.Meaning</p>
+
+                    <button class="btn btn-outline-primary btn-sm play-audio" data-audio="@word.AudioUrl">
+                        🔊 Nghe
+                    </button>
+
+                    <button class="btn btn-success btn-sm reveal-meaning mt-2">Hiện nghĩa</button>
+                </div>
+            </div>
+        }
+    </div>
+</div>

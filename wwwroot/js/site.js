@@ -15,4 +15,33 @@ $(document).ready(function () {
             "autoWidth": false          // Bỏ auto width để bootstrap responsive tốt hơn
         });
     });
+
+    function speakText(text) {
+        if ('speechSynthesis' in window) {
+            var utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    $(".reveal-meaning").on("click", function () {
+        var $card = $(this).closest(".flashcard");
+        $card.find(".word-meaning").toggleClass("d-none");
+        var word = $card.find(".word-text").text();
+        speakText(word);
+    });
+
+    $(".play-audio").on("click", function () {
+        var $card = $(this).closest(".flashcard");
+        var word = $card.find(".word-text").text();
+        speakText(word);
+    });
+
+    $(".flashcard").each(function (index) {
+        var $card = $(this);
+        setTimeout(function () {
+            var word = $card.find(".word-text").text();
+            speakText(word);
+        }, index * 1000);
+    });
 });
