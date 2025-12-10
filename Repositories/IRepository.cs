@@ -11,5 +11,6 @@ namespace MemLite.Repositories
         void Update(T entity);
         void Remove(T entity);
         Task<int> SaveChangesAsync();
+        IQueryable<T> Query();
     }
 }

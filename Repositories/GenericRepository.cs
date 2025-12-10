@@ -29,5 +29,8 @@ namespace MemLite.Repositories
         public void Remove(T entity) => _dbSet.Remove(entity);
 
         public async Task<int> SaveChangesAsync() => await _context.SaveChangesAsync();
+
+        public IQueryable<T> Query() => _dbSet.AsQueryable();
+
     }
 }

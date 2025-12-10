@@ -8,10 +8,12 @@ namespace MemLite.Models
         public int UserId { get; set; }
 
         [Required, MaxLength(50)]
-        public string Username { get; set; }
+        public string UserName { get; set; }
 
-        [Required, MaxLength(200)]
-        public string PasswordHash { get; set; }
+        public byte[] PasswordHash { get; set; }
+        public byte[] PasswordSalt { get; set; }
+        public string Role { get; set; } = "User";
+        public bool IsActive { get; set; } = true;
 
         [MaxLength(100)]
         public string DisplayName { get; set; }

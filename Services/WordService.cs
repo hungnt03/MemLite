@@ -9,17 +9,21 @@ namespace MemLite.Services
     {
         private readonly ApplicationDbContext _context;
         private readonly IRepository<Word> _wordRepository;
-        private readonly IRepository<ReviewLog> _reviewLogRepository;
+        private readonly IRepository<WordProgress> _progressRepository;
 
-
-        public WordService(IRepository<Word> wordRepository,
-            IRepository<ReviewLog> reviewLogRepository,ApplicationDbContext context)
+        public WordService(
+            IRepository<Word> wordRepository,
+            IRepository<WordProgress> progressRepository,
+            ApplicationDbContext context)
         {
             _context = context;
             _wordRepository = wordRepository;
-            _reviewLogRepository = reviewLogRepository;
+            _progressRepository = progressRepository;
         }
 
+        // ============================================================
+        // CRUD WORD
+        // ============================================================
         public async Task<List<Word>> GetWordsByLevelAsync(int levelId)
         {
             return await _context.Words
@@ -54,22 +58,80 @@ namespace MemLite.Services
             }
         }
 
-        public async Task<List<Word>> GetWordsToReviewTodayAsync()
+        // ============================================================
+        // LẤY LIST TỪ CẦN ÔN HÔM NAY (dựa vào WordProgress)
+        // ============================================================
+        public async Task<List<Word>> GetWordsToReviewTodayAsync(int userId)
         {
             var today = DateTime.Today;
 
-            // Lấy tất cả các từ có log hôm nay hoặc chưa được học (nếu bạn muốn bao gồm từ mới)
-            var wordsToReview = await _reviewLogRepository.Query()
-                .Where(rl => rl.NextReviewDate <= today)
-                .Include(rl => rl.Word)
-                .Select(rl => rl.Word)
+            var words = await _progressRepository.Query()
+                .Include(p => p.Word)
+                .Where(p => p.UserId == userId &&
+                            p.NextReviewDate != null &&
+                            p.NextReviewDate <= today)
+                .Select(p => p.Word)
                 .ToListAsync();
 
-            return wordsToReview;
+            return words;
         }
 
+        // ============================================================
+        // UPDATE SRS KHI NGƯỜI DÙNG TRẢ LỜI
+        // ============================================================
+        public async Task UpdateReviewResultAsync(int userId, int wordId, bool isCorrect)
+        {
+            var progress = (await _progressRepository.FindAsync(p =>
+                p.UserId == userId && p.WordId == wordId)).FirstOrDefault();
+
+            if (progress == null)
+            {
+                // Nếu chưa có thì tạo progress mới
+                progress = new WordProgress
+                {
+                    UserId = userId,
+                    WordId = wordId,
+                    EaseFactor = 2.5,
+                    IntervalDays = 0,
+                    ReviewCount = 0,
+                    LastReviewDate = DateTime.Today
+                };
+                await _progressRepository.AddAsync(progress);
+            }
+
+            // Thuật toán SM-2 rút gọn
+            progress.ReviewCount++;
+
+            if (isCorrect)
+            {
+                if (progress.ReviewCount == 1)
+                    progress.IntervalDays = 1;
+                else if (progress.ReviewCount == 2)
+                    progress.IntervalDays = 3;
+                else
+                    progress.IntervalDays = (int)(progress.IntervalDays * progress.EaseFactor);
+
+                progress.EaseFactor += 0.1;
+            }
+            else
+            {
+                progress.IntervalDays = 1;
+                progress.EaseFactor -= 0.2;
+                if (progress.EaseFactor < 1.3)
+                    progress.EaseFactor = 1.3;
+            }
+
+            progress.LastReviewDate = DateTime.Today;
+            progress.NextReviewDate = DateTime.Today.AddDays(progress.IntervalDays);
+
+            _progressRepository.Update(progress);
+            await _progressRepository.SaveChangesAsync();
+        }
     }
 
+    // ============================================================
+    // INTERFACE
+    // ============================================================
     public interface IWordService
     {
         Task<List<Word>> GetWordsByLevelAsync(int levelId);
@@ -77,6 +139,8 @@ namespace MemLite.Services
         Task AddWordAsync(Word word);
         Task UpdateWordAsync(Word word);
         Task DeleteWordAsync(int id);
-        Task<List<Word>> GetWordsToReviewTodayAsync();
+
+        Task<List<Word>> GetWordsToReviewTodayAsync(int userId);
+        Task UpdateReviewResultAsync(int userId, int wordId, bool isCorrect);
     }
 }
